@@ -1,0 +1,21 @@
+﻿👾 Vault 
+👾 Vault
+Tab Cloak × 
+QUICK PRESETS
+Google Docs Google Slides Dashboard Google 
+Tab Title
+Favicon URL
+Apply Reset 
+Settings 
+Dark mode Toggle off for a light theme. 
+
+Fullscreen Mode Fullscreen the current page. 
+Open current page in new tab Pops the page out into a new browser tab. 
+TAB CLOAK
+Disguise the tab's title and favicon.
+Docs Slides Dashboard Google 
+Tab title
+Favicon URL
+Confirm before leaving Asks "Leave site? Changes may not be saved" on close/reload. 
+
+
