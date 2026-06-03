@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>About:Blank Launcher</title>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Space Grotesk', sans-serif;
+            background: #000;
+            color: #fff;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+
+        .launch-button {
+            padding: 1.25rem 3rem;
+            font-size: 1.25rem;
+            font-family: 'Space Grotesk', sans-serif;
+            font-weight: 600;
+            border-radius: 1rem;
+            border: 1px solid rgba(139, 92, 246, 0.3);
+            background: rgba(139, 92, 246, 0.1);
+            color: white;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .launch-button:hover {
+            background: rgba(139, 92, 246, 0.2);
+            border-color: rgba(139, 92, 246, 0.5);
+            transform: translateY(-2px);
+        }
+    </style>
+</head>
+
+<body>
+
+    <button id="openBtn" class="launch-button">Open in About:Blank</button>
+
+    <script>
+        const FAVICON_URL = 'https://instructure-uploads.s3.amazonaws.com/account_30000000002042/attachments/80746393/favicon-16x16.png';
+        const TAB_TITLE = 'Dashboard';
+
+        document.getElementById("openBtn").onclick = async function() {
+            let win = window.open("about:blank");
+            if (!win) return alert("Pop-up blocked. Please allow pop-ups!");
+
+            // Set initial cloak
+            const link = win.document.createElement('link');
+            link.rel = 'icon';
+            link.type = 'image/x-icon';
+            link.href = FAVICON_URL;
+            win.document.head.appendChild(link);
+            win.document.title = TAB_TITLE;
+
+            // Fetch the site code
+            let url = "https://raw.githubusercontent.com/thedecap/676767/refs/heads/main/singlefile.html";
+            let res = await fetch(url);
+            let html = await res.text();
+
+            // Write site into the about:blank tab
+            win.document.open();
+            win.document.write(html);
+            win.document.close();
+
+            // Re-apply cloak after writing
+            win.document.title = TAB_TITLE;
+            const faviconLink = win.document.createElement('link');
+            faviconLink.rel = 'icon';
+            faviconLink.type = 'image/x-icon';
+            faviconLink.href = FAVICON_URL;
+            win.document.head.appendChild(faviconLink);
+
+            // Patch window.open for any pop-outs the site creates
+            const script = win.document.createElement('script');
+            script.textContent = `
+                (function() {
+                    var FAVICON = "${FAVICON_URL}";
+                    var TITLE = "${TAB_TITLE}";
+                    var _open = window.open.bind(window);
+                    window.open = function(url) {
+                        var child = _open.apply(null, arguments);
+                        if (child && (!url || url === "about:blank")) {
+                            try {
+                                var lnk = child.document.createElement("link");
+                                lnk.rel = "icon";
+                                lnk.type = "image/x-icon";
+                                lnk.href = FAVICON;
+                                child.document.head.appendChild(lnk);
+                                child.document.title = TITLE;
+                                setTimeout(function() {
+                                    try {
+                                        child.document.title = TITLE;
+                                        if (!child.document.querySelector('link[rel="icon"]')) {
+                                            var l = child.document.createElement("link");
+                                            l.rel = "icon";
+                                            l.type = "image/x-icon";
+                                            l.href = FAVICON;
+                                            child.document.head.appendChild(l);
+                                        }
+                                    } catch(e) {}
+                                }, 200);
+                            } catch(e) {}
+                        }
+                        return child;
+                    };
+                })();
+            `;
+            win.document.head.appendChild(script);
+        };
+    </script>
+
+</body>
+
+</html>
